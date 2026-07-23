@@ -1,8 +1,10 @@
 import React from 'react';
 import { useSocket } from '../../context/SocketContext';
+import { useNotification } from '../../context/NotificationContext';
 
 const UserList = ({ users, selectedUser, onSelectUser, search }) => {
   const { onlineUsers } = useSocket();
+  const { unreadCounts } = useNotification();
 
   const filteredUsers = users.filter((user) => {
     const searchStr = search.toLowerCase();
@@ -20,6 +22,7 @@ const UserList = ({ users, selectedUser, onSelectUser, search }) => {
         filteredUsers.map((user) => {
           const isOnline = onlineUsers.includes(user._id);
           const isSelected = selectedUser?._id === user._id;
+          const unreadCount = unreadCounts[user._id] || 0;
 
           return (
             <div
@@ -44,6 +47,12 @@ const UserList = ({ users, selectedUser, onSelectUser, search }) => {
                   {isOnline ? 'online' : 'offline'}
                 </span>
               </div>
+
+              {unreadCount > 0 && (
+                <span className="unread-badge animate-fade-in">
+                  {unreadCount}
+                </span>
+              )}
             </div>
           );
         })

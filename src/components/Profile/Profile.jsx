@@ -1,10 +1,13 @@
 import React, { useState, useRef } from 'react';
 import { Camera, User, Mail, Save, AlertCircle, CheckCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useNotification } from '../../context/NotificationContext';
 import './Profile.scss';
 
 const Profile = () => {
   const { authUser, updateProfile } = useAuth();
+  const { settings, updateSettings, requestBrowserNotificationPermission } = useNotification();
+  
   const [name, setName] = useState(authUser?.name || '');
   const [email, setEmail] = useState(authUser?.email || '');
   const [profilePic, setProfilePic] = useState(authUser?.profilePic || '');
@@ -16,7 +19,6 @@ const Profile = () => {
     const file = e.target.files[0];
     if (!file) return;
 
-    // Validate size (max 2MB)
     if (file.size > 2 * 1024 * 1024) {
       return setStatus({
         type: 'error',
@@ -34,6 +36,18 @@ const Profile = () => {
 
   const handleAvatarClick = () => {
     fileInputRef.current.click();
+  };
+
+  const handleBrowserNotificationsToggle = async (e) => {
+    const checked = e.target.checked;
+    if (checked) {
+      const granted = await requestBrowserNotificationPermission();
+      if (!granted) {
+        alert('Permission for desktop notifications was denied. Please enable them in your browser site settings.');
+      }
+    } else {
+      updateSettings({ browserNotificationsEnabled: false });
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -131,6 +145,32 @@ const Profile = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
+            </div>
+          </div>
+
+          <div className="notification-settings-section">
+            <h3 className="settings-title">Notification Preferences</h3>
+            
+            <div className="setting-toggle">
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={settings.soundEnabled}
+                  onChange={(e) => updateSettings({ soundEnabled: e.target.checked })}
+                />
+                <span>Enable Sound Notifications</span>
+              </label>
+            </div>
+
+            <div className="setting-toggle">
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={settings.browserNotificationsEnabled}
+                  onChange={handleBrowserNotificationsToggle}
+                />
+                <span>Enable Desktop Browser Notifications</span>
+              </label>
             </div>
           </div>
 
