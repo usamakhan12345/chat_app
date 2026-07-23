@@ -1,0 +1,90 @@
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 320px;
+  width: calc(100% - 40px);
+  pointer-events: none; // Allows clicks to pass through container itself
+}
+
+.toast-card {
+  pointer-events: auto; // Enables clicks on the actual toasts
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.15rem;
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  animation: toastSlideIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  
+  // Custom glass background overrides
+  background: rgba(17, 24, 39, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+
+  &:hover {
+    transform: translateY(-2px) scale(1.02);
+    border-color: var(--accent-primary);
+    box-shadow: var(--shadow-purple);
+  }
+
+  .toast-avatar-container {
+    position: relative;
+    flex-shrink: 0;
+
+    .toast-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--accent-primary);
+    }
+
+    .toast-avatar-placeholder {
+      width: 36px;
+      height: 36px;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--accent-primary);
+    }
+  }
+
+  .toast-text-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    overflow: hidden;
+
+    .toast-sender {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .toast-preview {
+      font-size: 0.775rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    transform: translateX(120%) translateY(0);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) translateY(0);
+    opacity: 1;
+  }
+}

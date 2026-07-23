@@ -8,6 +8,8 @@ import Login from './components/Auth/Login';
 import Signup from './components/Auth/Signup';
 import Profile from './components/Profile/Profile';
 import VerifyOTP from './components/Auth/VerifyOTP';
+import NotificationToasts from './components/Layout/NotificationToasts';
+import { useNotification } from './context/NotificationContext';
 import './App.scss';
 
 // Protected Route Guard (For verified authenticated accounts)
@@ -55,6 +57,32 @@ const VerifyRoute = ({ children }) => {
 // Main Chat Dashboard Screen
 const ChatDashboard = () => {
   const [selectedUser, setSelectedUser] = useState(null);
+  const { contacts, clearUnreadCount, setActiveChatId } = useNotification();
+
+  // Listen to selection event triggered by clicking a notification toast/alert
+  React.useEffect(() => {
+    const handleSelectChatUser = (e) => {
+      const targetUserId = e.detail;
+      const targetUser = contacts.find((c) => c._id === targetUserId);
+      if (targetUser) {
+        setSelectedUser(targetUser);
+      }
+    };
+
+    window.addEventListener('select-chat-user', handleSelectChatUser);
+    return () => {
+      window.removeEventListener('select-chat-user', handleSelectChatUser);
+    };
+  }, [contacts]);
+
+  // Sync activeChatId to mute incoming chimes and clear notifications for this user
+  React.useEffect(() => {
+    const activeId = selectedUser?._id || null;
+    setActiveChatId(activeId);
+    if (activeId) {
+      clearUnreadCount(activeId);
+    }
+  }, [selectedUser, setActiveChatId, clearUnreadCount]);
 
   return (
     <div className="chat-layout animate-fade-in">
@@ -128,6 +156,7 @@ const App = () => {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <NotificationToasts />
     </div>
   );
 };

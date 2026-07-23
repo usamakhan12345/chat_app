@@ -1,38 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Search, Users } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { useNotification } from '../../context/NotificationContext';
 import UserList from '../Chat/UserList';
 import './Sidebar.scss';
 
 const Sidebar = ({ selectedUser, onSelectUser }) => {
-  const [users, setUsers] = useState([]);
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
-  const { token, API_URL } = useAuth();
-
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const res = await fetch(`${API_URL}/users`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setUsers(data);
-        }
-      } catch (error) {
-        console.error('Failed to fetch users:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (token) {
-      fetchUsers();
-    }
-  }, [token, API_URL]);
+  const { contacts, loadingContacts } = useNotification();
 
   return (
     <aside className="sidebar">
@@ -55,11 +29,11 @@ const Sidebar = ({ selectedUser, onSelectUser }) => {
       </div>
 
       <div className="sidebar-content">
-        {loading ? (
+        {loadingContacts ? (
           <div className="sidebar-loading">Loading contacts...</div>
         ) : (
           <UserList
-            users={users}
+            users={contacts}
             selectedUser={selectedUser}
             onSelectUser={onSelectUser}
             search={search}
