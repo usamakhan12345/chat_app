@@ -16,7 +16,8 @@ export const SocketProvider = ({ children }) => {
   useEffect(() => {
     if (authUser) {
       // Connect to the backend socket server
-      const newSocket = io('http://localhost:5001', {
+      const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5001';
+      const newSocket = io(socketUrl, {
         query: {
           userId: authUser._id,
         },
